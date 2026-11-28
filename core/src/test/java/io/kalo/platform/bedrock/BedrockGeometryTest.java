@@ -184,4 +184,24 @@ class BedrockGeometryTest {
     private static void assertArrayEquals(double[] expected, double[] actual) {
         org.junit.jupiter.api.Assertions.assertArrayEquals(expected, actual, 1e-9);
     }
+
+    @Test
+    void aReversedFromToIsTheSameBoxNotANegativeSize() {
+        // Seen in a real Blockbench export: an outline cube authored from the far corner.
+        JsonObject geometry = BedrockGeometry.convert("geometry.kalo.t", model("""
+                {"elements":[{"from":[16.36,24.79,16.36],"to":[-0.36,-1.05,-0.36],
+                  "faces":{"north":{"uv":[0,0,2,2],"texture":"#0"}}}]}
+                """));
+        JsonObject cube = firstCube(geometry);
+        double[] size = doubles(cube.getAsJsonArray("size"));
+        for (double axis : size) {
+            assertTrue(axis >= 0, "cube size must not be negative, got " + axis);
+        }
+        assertEquals(16.72, size[0], 1e-9);
+        assertEquals(25.84, size[1], 1e-9);
+        double[] origin = doubles(cube.getAsJsonArray("origin"));
+        assertEquals(8 - 16.36, origin[0], 1e-9);
+        assertEquals(-1.05, origin[1], 1e-9);
+        assertEquals(-0.36 - 8, origin[2], 1e-9);
+    }
 }

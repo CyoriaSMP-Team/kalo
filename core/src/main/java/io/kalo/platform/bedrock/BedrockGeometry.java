@@ -107,12 +107,16 @@ public final class BedrockGeometry {
             return null;
         }
 
-        double fromX = from.get(0).getAsDouble();
-        double fromY = from.get(1).getAsDouble();
-        double fromZ = from.get(2).getAsDouble();
-        double toX = to.get(0).getAsDouble();
-        double toY = to.get(1).getAsDouble();
-        double toZ = to.get(2).getAsDouble();
+        // Blockbench and Java both accept an element whose `from` is above its `to` (an
+        // "outline" cube is authored that way) and draw it as the box between them. Bedrock
+        // does not: a negative cube size invalidates the whole geometry file and the item
+        // renders as nothing. Take the box, not the direction.
+        double fromX = Math.min(from.get(0).getAsDouble(), to.get(0).getAsDouble());
+        double fromY = Math.min(from.get(1).getAsDouble(), to.get(1).getAsDouble());
+        double fromZ = Math.min(from.get(2).getAsDouble(), to.get(2).getAsDouble());
+        double toX = Math.max(from.get(0).getAsDouble(), to.get(0).getAsDouble());
+        double toY = Math.max(from.get(1).getAsDouble(), to.get(1).getAsDouble());
+        double toZ = Math.max(from.get(2).getAsDouble(), to.get(2).getAsDouble());
 
         JsonObject cube = new JsonObject();
         // X is mirrored between the two engines, so the origin comes from `to`, not `from`.

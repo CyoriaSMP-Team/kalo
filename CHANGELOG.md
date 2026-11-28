@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Bedrock: a Java model element whose `from` is above its `to` (Blockbench "outline" cubes are exported that way) was converted to a negative cube size, which makes Bedrock reject the whole geometry, so the item rendered as nothing. The converter now takes the box between the two corners. Found in the Loy Krathong sky lantern model.
+
+### Limitations
+
+- Not confirmed on a Bedrock client yet. The Christmas Axe's missing skin is a separate problem and is not addressed here.
+
 ## 0.2.5-prealpha.2
 
 ### Fixed
