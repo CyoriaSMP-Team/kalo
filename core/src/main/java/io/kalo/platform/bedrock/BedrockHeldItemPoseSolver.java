@@ -1,3 +1,12 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+//
+// This file is a derivative of HeldItemTransform from ResourcePackManager
+// (https://github.com/MagmaGuy/ResourcePackManager) by MagmaGuy, which its project page on
+// Modrinth lists under the GNU Lesser General Public License v3.0 only. It is therefore
+// distributed under LGPL-3.0-only, not under Kalo's MIT license. Changes: rewritten against
+// Kalo's own Vec3/Matrix3 types and its Display/Pose records. See LICENSES/ and
+// THIRD_PARTY_NOTICES.md. The rest of Kalo stays MIT; Kalo's source and build are public, so
+// this file can be modified and the plugin rebuilt with `./gradlew shadowJar`.
 package io.kalo.platform.bedrock;
 
 /**

@@ -107,12 +107,16 @@ public final class BedrockGeometry {
             return null;
         }
 
-        double fromX = from.get(0).getAsDouble();
-        double fromY = from.get(1).getAsDouble();
-        double fromZ = from.get(2).getAsDouble();
-        double toX = to.get(0).getAsDouble();
-        double toY = to.get(1).getAsDouble();
-        double toZ = to.get(2).getAsDouble();
+        // Blockbench and Java both accept an element whose `from` is above its `to` (an
+        // "outline" cube is authored that way) and draw it as the box between them. Bedrock
+        // does not: a negative cube size invalidates the whole geometry file and the item
+        // renders as nothing. Take the box, not the direction.
+        double fromX = Math.min(from.get(0).getAsDouble(), to.get(0).getAsDouble());
+        double fromY = Math.min(from.get(1).getAsDouble(), to.get(1).getAsDouble());
+        double fromZ = Math.min(from.get(2).getAsDouble(), to.get(2).getAsDouble());
+        double toX = Math.max(from.get(0).getAsDouble(), to.get(0).getAsDouble());
+        double toY = Math.max(from.get(1).getAsDouble(), to.get(1).getAsDouble());
+        double toZ = Math.max(from.get(2).getAsDouble(), to.get(2).getAsDouble());
 
         JsonObject cube = new JsonObject();
         // X is mirrored between the two engines, so the origin comes from `to`, not `from`.
@@ -246,13 +250,18 @@ public final class BedrockGeometry {
         return value.replace(':', '_').replace('/', '_');
     }
 
-    /** Blockbench writes {@code texture_size: [w, h]} when the sheet is not 16x16. */
+    /**
+     * The UV grid Bedrock should read the converted UVs in.
+     *
+     * <p>Java model UVs are always in 0..16, however large the texture is: Blockbench writes
+     * {@code texture_size: [w, h]} only to remember its own editing grid and scales every UV by
+     * {@code 16 / size} on export (a 28px offset on a 36px sheet is exported as 12.444). Bedrock
+     * instead reads UVs in {@code texture_width x texture_height} units, stretched over whatever
+     * resolution the image really has. So declare 16x16 and pass the UVs through unchanged;
+     * declaring the Blockbench size made every UV land 16/size too small, picking the wrong part
+     * of the texture on any model whose sheet is not 16x16.</p>
+     */
     private static int[] textureSize(@NotNull JsonObject javaModel) {
-        JsonElement size = javaModel.get("texture_size");
-        if (size != null && size.isJsonArray() && size.getAsJsonArray().size() == 2) {
-            JsonArray array = size.getAsJsonArray();
-            return new int[]{array.get(0).getAsInt(), array.get(1).getAsInt()};
-        }
         return new int[]{DEFAULT_TEXTURE_SIZE, DEFAULT_TEXTURE_SIZE};
     }
 

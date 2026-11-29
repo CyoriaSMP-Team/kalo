@@ -45,6 +45,9 @@ import java.util.UUID;
  * compile erased every earlier type's mappings.</p>
  */
 public final class BedrockPackCompiler {
+    /** Width and height, in blocks, of a held item's culling box. */
+    private static final int HELD_VISIBLE_BOUNDS = 4;
+
     private static final Logger LOGGER = Logger.getLogger(BedrockPackCompiler.class.getName());
 
     private final ResourcePack javaSource;
@@ -288,6 +291,19 @@ public final class BedrockPackCompiler {
             JsonObject bone = geometry.getAsJsonArray("minecraft:geometry").get(0)
                     .getAsJsonObject().getAsJsonArray("bones").get(0).getAsJsonObject();
             bone.addProperty("binding", "q.item_slot_to_bone_name(context.item_slot)");
+            // Bedrock culls an attachable by its geometry's visible bounds, not by where the hold
+            // animation moves it. Block geometry fits in one block (2x2 around y=0.5), but a held
+            // model is lifted ~1.5 blocks to the hand and may be larger than a block, so it was
+            // culled and the item vanished. Cover roughly -1.25..2.75 blocks vertically.
+            JsonObject bounds = geometry.getAsJsonArray("minecraft:geometry").get(0)
+                    .getAsJsonObject().getAsJsonObject("description");
+            bounds.addProperty("visible_bounds_width", HELD_VISIBLE_BOUNDS);
+            bounds.addProperty("visible_bounds_height", HELD_VISIBLE_BOUNDS);
+            JsonArray boundsOffset = new JsonArray();
+            boundsOffset.add(0);
+            boundsOffset.add(0.75);
+            boundsOffset.add(0);
+            bounds.add("visible_bounds_offset", boundsOffset);
             // Java rotates and scales a held model about its centre, so pivot there too;
             // the hold animations are positioned relative to this centre.
             double[] center = BedrockItemDisplay.centerOf(bone.getAsJsonArray("cubes"));
