@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **License notices.** `BedrockHeldItemPoseSolver` (held-item pose on Bedrock, shipped since 0.2.5-prealpha.1) is derived from ResourcePackManager's `HeldItemTransform`, which is LGPL-3.0-only, and had no attribution. It now carries an `SPDX-License-Identifier: LGPL-3.0-only` header and the notices are in `THIRD_PARTY_NOTICES.md` with the license texts in `LICENSES/`. The rest of Kalo remains MIT. The upstream GitHub repository has no `LICENSE` file; the license is as listed on its Modrinth page.
+
 ## 0.2.5-prealpha.2
 
 ### Fixed

@@ -4,24 +4,27 @@ Java poses a held item with `display` data on the model. Bedrock has no equivale
 writes an animation on the bone bound to the hand slot (`animations/<ns>_<key>.animation.json`,
 one for first person and one for third person).
 
-## What Kalo derives
+## How the pose is solved
 
-| Part | Rule |
-|---|---|
-| Pivot | the model's centre, so rotation and scale act about the centre as in Java |
-| Position | `HAND_ANCHOR - centre + (-tx, ty, -tz)`; `HAND_ANCHOR = (0, 24, 0)` undoes the 24-unit offset Bedrock applies to a bound bone |
-| Rotation | Java `[rx, ry, rz]` becomes `[rx, -ry, -rz]` (X is mirrored) |
-| Scale | the average of Java's three axes |
-| Unauthored view | no rotation, scale 1 |
+`BedrockHeldItemPoseSolver` solves Java's `display` for each view against Bedrock's player rig.
+Java draws a vertex at `hand + t + Rx·Ry·Rz · S · (v − 8)`; each view has a rig (a fixed rigid map from
+that frame into the attachable's geometry), and applying Java's transform through the rig gives
+the bone's rotation as one matrix, which is then decomposed into Bedrock's angle order. Scale is
+kept per axis. A view the model does not author is Java's identity transform.
 
-## Status: unmeasured
+The geometry bone's pivot is the model's bounding-box centre; the solver places that centre where
+Java would draw it.
 
-None of these has been checked on a Bedrock client. The 24-unit offset comes from the Bedrock
-Wiki's description, the sign flips from the X-mirror convention. The constants are all in
-`BedrockItemDisplay` and pinned by `BedrockItemDisplayTest`, so a measured correction is one edit.
+## Provenance and license
 
-Provenance: derived by Kalo from the above. No constant or code is taken from java2bedrock.sh
-(AGPL-3.0) or any other GPL/AGPL converter.
+The solver is derived from the `HeldItemTransform` class of
+[ResourcePackManager](https://github.com/MagmaGuy/ResourcePackManager) (MagmaGuy), which its
+Modrinth page lists as **LGPL-3.0-only**. The file therefore carries an LGPL-3.0-only header
+and is the one part of Kalo that is not MIT. See `THIRD_PARTY_NOTICES.md` and `LICENSES/`.
+
+Its rig constants are facts about vanilla Minecraft (arm pivots, the Java hand position, the
+Bedrock first-person pose). Kalo has not re-measured them on a Bedrock client. We have not audited
+upstream's own sources. Nothing was taken from java2bedrock.sh (AGPL-3.0).
 
 ## Per-item correction
 
