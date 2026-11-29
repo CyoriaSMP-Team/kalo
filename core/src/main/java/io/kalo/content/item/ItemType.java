@@ -111,17 +111,25 @@ public final class ItemType implements ContentType<Item> {
             builder.model(parseModel(key, model));
         }
 
+        ConfigurationSection java = config.getConfigurationSection("java");
+        JavaOptions javaOptions = java != null ? parseJavaOptions(java) : null;
+        if (javaOptions != null) {
+            builder.java(javaOptions);
+        }
+
+        // The stack size an item gets when its YAML does not say. It follows the base item: a tool or
+        // armour piece is damageable and cannot stack (Bedrock rejects the combination, and the item
+        // silently falls back to the vanilla one), where a plain item keeps the usual 64.
+        int defaultStack = javaOptions != null
+                ? defaultStackSize(javaOptions.baseMaterial()) : ItemBehaviour.defaults().maxStackSize();
         ConfigurationSection behaviour = config.getConfigurationSection("behaviour");
         if (behaviour == null) {
             behaviour = config.getConfigurationSection("behavior");
         }
         if (behaviour != null) {
-            builder.behaviour(parseBehaviour(behaviour));
-        }
-
-        ConfigurationSection java = config.getConfigurationSection("java");
-        if (java != null) {
-            builder.java(parseJavaOptions(java));
+            builder.behaviour(parseBehaviour(behaviour, defaultStack));
+        } else if (defaultStack != ItemBehaviour.defaults().maxStackSize()) {
+            builder.behaviour(new ItemBehaviour(defaultStack, null, ItemBehaviour.defaults().fireResistant()));
         }
 
         ConfigurationSection bedrock = config.getConfigurationSection("bedrock");
@@ -170,7 +178,22 @@ public final class ItemType implements ContentType<Item> {
                 "model section must declare one of 'sprite', 'vanilla' or 'custom'");
     }
 
-    private static @NotNull ItemBehaviour parseBehaviour(@NotNull ConfigurationSection config) {
+    /**
+     * 1 for a damageable base item (tools, armour, bows, shields), otherwise the usual default. Only
+     * durability decides this, so a base item that merely stacks to less than 64 (a potion) is left alone.
+     */
+    static int defaultStackSize(@NotNull Material baseMaterial) {
+        try {
+            if (baseMaterial.getMaxDurability() > 0) {
+                return 1;
+            }
+        } catch (RuntimeException | LinkageError unavailable) {
+            // Material data not readable without a server; keep the default.
+        }
+        return ItemBehaviour.defaults().maxStackSize();
+    }
+
+    private static @NotNull ItemBehaviour parseBehaviour(@NotNull ConfigurationSection config, int defaultStack) {
         ItemBehaviour defaults = ItemBehaviour.defaults();
         // Integer.valueOf is not redundant: a ternary mixing int and Integer unboxes both
         // branches, so the null default would NPE on any item without a durability.
@@ -179,7 +202,7 @@ public final class ItemType implements ContentType<Item> {
                 : defaults.maxDurability();
         // A damageable item cannot stack, so honour the durability over a stale stack
         // size rather than failing the whole definition on a contradiction.
-        int stackSize = durability != null ? 1 : config.getInt("stack_size", defaults.maxStackSize());
+        int stackSize = durability != null ? 1 : config.getInt("stack_size", defaultStack);
         return new ItemBehaviour(stackSize, durability, config.getBoolean("fire_resistant", defaults.fireResistant()));
     }
 
