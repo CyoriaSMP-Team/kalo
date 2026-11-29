@@ -7,7 +7,7 @@ Kalo tells you when a newer release exists. It never downloads or installs anyth
 - At startup, then every `interval-hours` (default 12), from a background thread, it reads GitHub's public release list for
   `CyoriaSMP-Team/kalo` and compares each release tag with the running version.
 - A newer release is announced once per version in the console, with a link to its release notes.
-- Players with the `kalo.update` permission (operators by default) get the same message when they join,
+- Operators, and players with the `kalo.update` permission, get the same message when they join,
   with a clickable link, and straight away if they are already online when the update is found.
 
 ## What it sends

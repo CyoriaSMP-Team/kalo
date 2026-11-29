@@ -28,7 +28,7 @@ bedrock: auto
 #   channel   auto    pre-release builds follow pre-releases, stable builds follow stable (default)
 #             stable  only stable releases
 #             all     stable and pre-releases
-#   notify-players   tell players with the kalo.update permission (ops by default) when they join
+#   notify-players   tell operators and players with the kalo.update permission when they join
 update-check:
   enabled: true
   channel: auto

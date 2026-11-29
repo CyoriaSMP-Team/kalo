@@ -40,7 +40,7 @@ public final class UpdateChecker implements Listener {
 
     static final String RELEASES_URL =
             "https://api.github.com/repos/CyoriaSMP-Team/kalo/releases?per_page=20";
-    /** Players with this permission are told about an update when they join. Defaults to ops. */
+    /** Players with this permission are told about an update when they join. Operators are told regardless. */
     public static final String NOTIFY_PERMISSION = "kalo.update";
 
     /** A published release that is newer than the running version. */
@@ -174,7 +174,8 @@ public final class UpdateChecker implements Listener {
     }
 
     private void tell(Player player, Release release) {
-        if (!player.hasPermission(NOTIFY_PERMISSION)) {
+        // Operators always see it: a permission plugin can leave a node unset or false for them.
+        if (!player.isOp() && !player.hasPermission(NOTIFY_PERMISSION)) {
             return;
         }
         player.sendMessage(Component.text("[Kalo] ", NamedTextColor.AQUA)
