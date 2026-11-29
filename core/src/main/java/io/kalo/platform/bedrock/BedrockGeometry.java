@@ -250,13 +250,18 @@ public final class BedrockGeometry {
         return value.replace(':', '_').replace('/', '_');
     }
 
-    /** Blockbench writes {@code texture_size: [w, h]} when the sheet is not 16x16. */
+    /**
+     * The UV grid Bedrock should read the converted UVs in.
+     *
+     * <p>Java model UVs are always in 0..16, however large the texture is: Blockbench writes
+     * {@code texture_size: [w, h]} only to remember its own editing grid and scales every UV by
+     * {@code 16 / size} on export (a 28px offset on a 36px sheet is exported as 12.444). Bedrock
+     * instead reads UVs in {@code texture_width x texture_height} units, stretched over whatever
+     * resolution the image really has. So declare 16x16 and pass the UVs through unchanged;
+     * declaring the Blockbench size made every UV land 16/size too small, picking the wrong part
+     * of the texture on any model whose sheet is not 16x16.</p>
+     */
     private static int[] textureSize(@NotNull JsonObject javaModel) {
-        JsonElement size = javaModel.get("texture_size");
-        if (size != null && size.isJsonArray() && size.getAsJsonArray().size() == 2) {
-            JsonArray array = size.getAsJsonArray();
-            return new int[]{array.get(0).getAsInt(), array.get(1).getAsInt()};
-        }
         return new int[]{DEFAULT_TEXTURE_SIZE, DEFAULT_TEXTURE_SIZE};
     }
 
