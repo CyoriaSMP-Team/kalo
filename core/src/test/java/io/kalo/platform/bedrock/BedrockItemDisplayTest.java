@@ -25,6 +25,10 @@ class BedrockItemDisplayTest {
         return pose.getAsJsonArray(key).get(index).getAsDouble();
     }
 
+    private static double scaleAt(JsonObject pose, int axis) {
+        return pose.has("scale") ? at(pose, "scale", axis) : 1.0;
+    }
+
     @Test
     void neutralItemUsesSeparateFirstAndThirdPersonHandFrames() {
         JsonObject out = BedrockItemDisplay.animations("ns_a", new JsonObject(), "kalo", CENTER, null);
@@ -99,7 +103,7 @@ class BedrockItemDisplayTest {
         for (int axis = 0; axis < 3; axis++) {
             assertEquals(at(baseThird, "position", axis) + axis + 1,
                     at(changedThird, "position", axis), 0.000001);
-            assertEquals(at(baseThird, "scale", axis) * 0.5,
+            assertEquals(scaleAt(baseThird, axis) * 0.5,
                     at(changedThird, "scale", axis), 0.000001);
             assertEquals(at(baselineFirst, "position", axis),
                     at(unchangedFirst, "position", axis), 0.000001);
