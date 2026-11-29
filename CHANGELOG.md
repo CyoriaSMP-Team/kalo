@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.5-prealpha.2
+
+### Fixed
+
+- Add the missing Nexo `GlyphTag` compatibility symbol used by zMenu when Kalo emits `NexoItemsLoadedEvent`; the resolver is intentionally empty because Kalo does not provide a Nexo glyph font.
+
+### Tests
+
+- Verify the binary-compatible `GlyphTag.INSTANCE.getRESOLVER()` signature expected by zMenu.
+
+### Limitations
+
+- Bedrock first-person and third-person held-item alignment still needs visual confirmation on a live Bedrock client.
+- Java model/item descriptors that require model predicates or custom geometry remain reported as unsupported until a matching runtime item/block identity or specialized converter is available.
+
 ## 0.2.5-prealpha.1
 
 ### Changed
