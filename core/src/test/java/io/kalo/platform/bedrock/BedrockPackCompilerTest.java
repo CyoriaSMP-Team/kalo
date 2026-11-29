@@ -46,10 +46,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BedrockPackCompilerTest {
 
-    /** One block's entry in Geyser's custom_mappings file, keyed by the state it overrides. */
+    /** The per-state component entry in Geyser's v1 state_overrides mapping. */
     private static JsonObject blockEntry(BedrockPackCompiler.Result result, String javaIdentifier)
             throws IOException {
-        return json(result.blockMappings()).getAsJsonObject("blocks").getAsJsonObject(javaIdentifier);
+        int stateStart = javaIdentifier.indexOf('[');
+        String javaBlock = javaIdentifier.substring(0, stateStart);
+        String state = javaIdentifier.substring(stateStart + 1, javaIdentifier.length() - 1);
+        return json(result.blockMappings()).getAsJsonObject("blocks")
+                .getAsJsonObject(javaBlock).getAsJsonObject("state_overrides")
+                .getAsJsonObject(state);
     }
 
     /** The texture named by one material instance slot. */
@@ -662,13 +667,17 @@ class BedrockPackCompilerTest {
         assertEquals("minecraft:geometry.full_block", registration.geometry());
         assertEquals(1.5f, registration.hardness());
 
-        // Out of process: the same decision, in the file Geyser reads by itself. The
-        // overridden Java state is the key, which is how Geyser knows what to replace.
+        // Out of process: Geyser v1 uses the unbracketed base block as the key,
+        // then selects the allocated Java state from state_overrides.
+        JsonObject blockMapping = json(result.blockMappings()).getAsJsonObject("blocks")
+                .getAsJsonObject("minecraft:note_block");
+        assertEquals("testpack_ruby_block", blockMapping.get("name").getAsString());
+        assertTrue(blockMapping.get("only_override_states").getAsBoolean());
+        assertFalse(blockMapping.get("included_in_creative_inventory").getAsBoolean());
+
         JsonObject entry = blockEntry(result, NOTE_7);
-        assertEquals("testpack_ruby_block", entry.get("name").getAsString());
         assertEquals("minecraft:geometry.full_block", entry.get("geometry").getAsString());
         assertEquals(1.5f, entry.get("destructible_by_mining").getAsFloat());
-        assertFalse(entry.get("included_in_creative_inventory").getAsBoolean());
         assertEquals(1, json(result.blockMappings()).get("format_version").getAsInt(),
                 "Geyser versions its block mappings separately from its item mappings");
     }
