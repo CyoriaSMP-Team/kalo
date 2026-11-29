@@ -336,6 +336,9 @@ public final class BedrockPackCompiler {
                     BedrockItemDisplay.animations(shorthand, javaModel, bone.get("name").getAsString(), center,
                             definition.bedrock().holdPose())));
             registerItemTexture(icon, texture);
+            if (definition.bedrock().iconOverride() == null) {
+                drawInventoryIcon(custom, javaModel, icon);
+            }
             registerItem(definition, icon);
             // armorCount is the number of wearable armor pieces, not all attachables.
             return true;
@@ -343,6 +346,42 @@ public final class BedrockPackCompiler {
             LOGGER.warning("Cannot convert Bedrock 3D item " + definition.key()
                     + ": " + e.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Replaces the flat copy of the texture sheet with the model drawn the way Java's
+     * inventory draws it. An author-supplied {@code icon} is never replaced. If nothing can
+     * be drawn the raw sheet stays, as before.
+     */
+    private void drawInventoryIcon(@NotNull ModelDefinition.Custom custom,
+                                   @NotNull JsonObject javaModel, @NotNull String icon) {
+        Map<String, String> aliases = new TreeMap<>();
+        JsonObject textures = javaModel.getAsJsonObject("textures");
+        if (textures != null) {
+            textures.entrySet().forEach(entry -> {
+                if (entry.getValue().isJsonPrimitive()) {
+                    aliases.put(entry.getKey(), entry.getValue().getAsString());
+                }
+            });
+        }
+        Map<String, java.awt.image.BufferedImage> cache = new java.util.HashMap<>();
+        byte[] png = BedrockItemIconRenderer.render(javaModel, reference -> cache.computeIfAbsent(
+                reference, ref -> {
+                    Key resolved = resolveTexture(ref, custom, aliases);
+                    if (resolved == null) return null;
+                    Writable file = javaSource.file("assets/" + resolved.namespace()
+                            + "/textures/" + resolved.value() + ".png");
+                    if (file == null) return null;
+                    try {
+                        return javax.imageio.ImageIO.read(
+                                new java.io.ByteArrayInputStream(file.toByteArray()));
+                    } catch (java.io.IOException e) {
+                        return null;
+                    }
+                }));
+        if (png != null) {
+            pack.file("textures/items/" + icon + ".png", Writable.bytes(png));
         }
     }
 
