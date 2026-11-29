@@ -229,12 +229,18 @@ public final class DeluxeMenuFormBridge implements Listener {
     }
 
     private boolean isBedrockPlayer(Player player) {
-        try {
-            GeyserApi api = GeyserApi.api();
-            if (api != null && (api.isBedrockPlayer(player.getUniqueId())
-                    || api.connectionByUuid(player.getUniqueId()) != null)) return true;
-        } catch (RuntimeException ignored) {
-            // Optional API may still be initializing; Floodgate can confirm.
+        // Geyser often runs on the proxy, not on this backend. Its API classes are then absent, and
+        // touching them throws NoClassDefFoundError: an Error, not an Exception, so it used to escape
+        // this method and the handler above, logging on every menu open and never reaching the
+        // Floodgate check below.
+        if (io.kalo.integration.GeyserIntegration.present()) {
+            try {
+                GeyserApi api = GeyserApi.api();
+                if (api != null && (api.isBedrockPlayer(player.getUniqueId())
+                        || api.connectionByUuid(player.getUniqueId()) != null)) return true;
+            } catch (RuntimeException | LinkageError ignored) {
+                // Optional API may still be initializing or not visible; Floodgate can confirm.
+            }
         }
         // On Floodgate setups the backend Java UUID can differ from the UUID
         // Geyser indexes. Ask Floodgate itself, never infer from a name prefix.
