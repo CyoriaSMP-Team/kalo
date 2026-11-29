@@ -6,6 +6,16 @@
 
 - **License notices.** `BedrockHeldItemPoseSolver` (held-item pose on Bedrock, shipped since 0.2.5-prealpha.1) is derived from ResourcePackManager's `HeldItemTransform`, which is LGPL-3.0-only, and had no attribution. It now carries an `SPDX-License-Identifier: LGPL-3.0-only` header and the notices are in `THIRD_PARTY_NOTICES.md` with the license texts in `LICENSES/`. The rest of Kalo remains MIT. The upstream GitHub repository has no `LICENSE` file; the license is as listed on its Modrinth page.
 
+### Fixed
+
+- Bedrock: converted UVs were read on the wrong grid for any model whose Blockbench `texture_size` is not 16 (the sky lantern 64, the Christmas Axe 36, the krathong 112). Java UVs are always 0..16, but the geometry declared the Blockbench size, so every UV pointed at a part of the texture 16/size too small and the item showed the wrong texture or a missing skin. Geometry now declares a 16x16 grid and the multi-texture atlas scales from it. Compared against ResourcePackManager's output for the same model. Affects blocks and furniture with such models too.
+- Bedrock: a Java model element whose `from` is above its `to` (Blockbench "outline" cubes are exported that way) was converted to a negative cube size, which makes Bedrock reject the whole geometry, so the item rendered as nothing. The converter now takes the box between the two corners. Found in the Loy Krathong sky lantern model.
+- Bedrock: a held 3D item's geometry declared the culling box of a block (2x2 blocks), but the hold animation lifts the model to the hand and models can be larger than a block. Bedrock culls by the declared box, so such items could vanish while held. Held-item geometry now declares a 4x4 block box. Blocks and furniture are unchanged.
+
+### Limitations
+
+- Not confirmed on a Bedrock client yet. The hold-pose numbers already match ResourcePackManager's output for the sky lantern to four decimals; these fixes cover the geometry, UV and culling differences found.
+
 ## 0.2.5-prealpha.2
 
 ### Fixed

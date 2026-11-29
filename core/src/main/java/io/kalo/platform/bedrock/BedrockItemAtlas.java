@@ -152,7 +152,8 @@ final class BedrockItemAtlas {
             canvas.dispose();
         }
 
-        // Java model UVs use logical 0..texture_size units. Bedrock instead
+        // Java model UVs are in the 0..16 grid (BedrockGeometry declares 16x16, so tileWidth/tileHeight
+        // are 16 whatever texture_size the model carries). Bedrock instead
         // expects absolute pixel UVs against the atlas. Scale both position and
         // size for the original PNG so a 512px sword stays pixel-identical.
         List<Key> orderedKeys = new ArrayList<>(slots.keySet());
