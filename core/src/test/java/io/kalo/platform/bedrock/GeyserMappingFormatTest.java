@@ -53,7 +53,7 @@ class GeyserMappingFormatTest {
     }
 
     @Test
-    void theBlockFileIsFormatVersionOneKeyedByJavaBlockState() throws IOException {
+    void theBlockFileUsesBaseJavaBlocksWithStateOverrides() throws IOException {
         JsonObject blockFile = json(compileRubyBlock().blockMappings());
 
         assertEquals(1, blockFile.get("format_version").getAsInt());
@@ -62,17 +62,24 @@ class GeyserMappingFormatTest {
                 "items version separately, so they cannot share a file with blocks");
 
         JsonObject blocks = blockFile.getAsJsonObject("blocks");
-        assertEquals(Set.of("minecraft:note_block[instrument=harp,note=3,powered=true]"),
-                blocks.keySet(),
-                "Geyser keys a block mapping by the Java state it overrides");
+        assertEquals(Set.of("minecraft:note_block"), blocks.keySet(),
+                "Geyser block keys must be unbracketed Java base block identifiers");
 
-        JsonObject entry = blocks.getAsJsonObject(blocks.keySet().iterator().next());
+        JsonObject entry = blocks.getAsJsonObject("minecraft:note_block");
         // "name" is strictly required and must be bare: Geyser namespaces it itself.
         assertTrue(entry.has("name"));
         assertFalse(entry.get("name").getAsString().contains(":"),
                 "a mapping names a block, it does not namespace it");
+        assertTrue(entry.get("only_override_states").getAsBoolean(),
+                "Kalo must not override carrier states it did not allocate");
 
-        JsonObject material = entry.getAsJsonObject("material_instances").getAsJsonObject("*");
+        JsonObject stateOverrides = entry.getAsJsonObject("state_overrides");
+        assertEquals(Set.of("instrument=harp,note=3,powered=true"), stateOverrides.keySet());
+        JsonObject state = stateOverrides.getAsJsonObject("instrument=harp,note=3,powered=true");
+        assertTrue(state.has("geometry"));
+        assertTrue(state.has("destructible_by_mining"));
+
+        JsonObject material = state.getAsJsonObject("material_instances").getAsJsonObject("*");
         assertEquals(Set.of("texture", "render_method", "face_dimming", "ambient_occlusion"),
                 material.keySet());
     }
