@@ -852,7 +852,13 @@ public final class BedrockPackCompiler {
     }
 
     /**
-     * Geyser's own custom-block mapping file, keyed by the Java state each block overrides.
+     * Geyser's own custom-block mapping file, keyed by Java base block identifier.
+     *
+     * <p>Geyser v1 uses {@code state_overrides} for the allocated Java block properties;
+     * a full bracketed state identifier is not a valid top-level mapping key. Each Java
+     * base block can map to only one Bedrock custom block identifier in this file, so
+     * multiple Kalo identifiers sharing one carrier are rejected rather than emitted as
+     * a mapping Geyser cannot represent.</p>
      *
      * <p>Its own format, not Kalo's: Geyser reads {@code custom_mappings} natively, so a
      * server that runs Geyser in a separate process needs no Kalo artifact inside it at
