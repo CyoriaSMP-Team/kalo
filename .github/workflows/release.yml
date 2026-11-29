@@ -227,7 +227,7 @@ jobs:
               file_parts: ["file"], primary_file: "file"}')
           curl --fail-with-body -sS -X POST https://api.modrinth.com/v2/version \
             -H "Authorization: $MODRINTH_TOKEN" \
-            -F "data=$data" \
+            --form-string "data=$data" \
             -F "file=@$jar"
 
       - name: Publish to Hangar
