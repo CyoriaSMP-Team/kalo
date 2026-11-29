@@ -271,6 +271,10 @@ class BedrockPackCompilerTest {
                 .getAsJsonArray("bones").get(0).getAsJsonObject();
         assertEquals("q.item_slot_to_bone_name(context.item_slot)",
                 bone.get("binding").getAsString());
+        // Held-item geometry uses RSPM's centred Y frame, unlike Bedrock block geometry.
+        assertEquals(-8.0, bone.getAsJsonArray("cubes").get(0).getAsJsonObject()
+                .getAsJsonArray("origin").get(1).getAsDouble(), 0.000001);
+        assertEquals(-2.0, bone.getAsJsonArray("pivot").get(1).getAsDouble(), 0.000001);
         assertEquals("default", bone.getAsJsonArray("cubes").get(0).getAsJsonObject()
                 .getAsJsonObject("uv").getAsJsonObject("north")
                 .get("material_instance").getAsString());

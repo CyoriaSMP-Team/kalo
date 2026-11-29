@@ -113,4 +113,41 @@ class BedrockItemDisplayTest {
         assertEquals(at(baseThird, "rotation", 1) + 90,
                 at(changedThird, "rotation", 1), 0.000001);
     }
+    @Test
+    void rspmPivotContractKeepsModelBoundingBoxCentreOutOfBonePivotInput() {
+        JsonObject model = JsonParser.parseString("""
+                {
+                  "elements": [
+                    {"from": [7, 12.25, -2.75], "to": [9, 14.25, 22]},
+                    {"from": [6.2, 12.25, 22], "to": [9.75, 15.75, 25.34]}
+                  ],
+                  "display": {
+                    "thirdperson_righthand": {
+                      "rotation": [-90, 0, 0],
+                      "translation": [0, -1, 4.75],
+                      "scale": [0.6, 0.6, 0.6]
+                    }
+                  }
+                }
+                """).getAsJsonObject();
+
+        double[] boundingCenter = BedrockItemDisplay.centerOf(
+                BedrockGeometry.convert("geometry.test.item", model)
+                        .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject()
+                        .getAsJsonArray("bones").get(0).getAsJsonObject()
+                        .getAsJsonArray("cubes"));
+        assertNotEquals(0.0, boundingCenter[0], 0.000001);
+        assertNotEquals(0.0, boundingCenter[2], 0.000001);
+        // RSPM's geometry frame has Y centred at Java's model origin (subtract 8).
+        double rspmPivotY = boundingCenter[1] - 8.0;
+        assertEquals(6.0, rspmPivotY, 0.000001);
+
+        JsonObject out = BedrockItemDisplay.animations("ns_a", model, "kalo", new double[]{0, 0, 0}, null);
+        JsonObject third = pose(out, false);
+        assertEquals(-0.0, at(third, "position", 0), 0.0001);
+        assertEquals(30.55, at(third, "position", 1), 0.0001);
+        assertEquals(-2.0, at(third, "position", 2), 0.0001);
+        assertEquals(0.6, scaleAt(third, 0), 0.000001);
+    }
+
 }
