@@ -1,6 +1,9 @@
 package io.kalo.platform.bedrock;
 
 /**
+ * Direct port of ResourcePackManager's HeldItemTransform algorithm, adapted to Kalo's
+ * vector types and output writer. Upstream: MagmaGuy/ResourcePackManager (MIT).
+ *
  * Solves Java's two held-item display contexts against Bedrock's player hand rig.
  *
  * <p>Java applies item transforms in a camera/model frame. Bedrock applies animation
@@ -75,8 +78,8 @@ final class BedrockHeldItemPoseSolver {
                 .add(boneRotation.apply(scaledPivotOffset).subtract(pivot));
 
         return new Pose(
-                toFile(renderedPosition),
-                boneEuler(boneRotation),
+                rounded(toFile(renderedPosition)),
+                rounded(boneEuler(boneRotation)),
                 display.scale()
         );
     }
@@ -194,6 +197,14 @@ final class BedrockHeldItemPoseSolver {
 
     private static Vec3 toFile(Vec3 renderedCoordinates) {
         return new Vec3(-renderedCoordinates.x(), renderedCoordinates.y(), renderedCoordinates.z());
+    }
+
+    private static Vec3 rounded(Vec3 value) {
+        return new Vec3(round(value.x()), round(value.y()), round(value.z()));
+    }
+
+    private static double round(double value) {
+        return Math.round(value * 10000.0) / 10000.0;
     }
 
     private static double clamp(double value, double minimum, double maximum) {

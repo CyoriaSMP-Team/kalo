@@ -32,22 +32,22 @@ final class BedrockItemDisplay {
     /**
      * @param javaModel the resolved model; its {@code display} may be absent
      * @param boneName  the bone carrying the hand binding, which is what gets animated
-     * @param center    the model's centre in Bedrock model coordinates
+     * @param bonePivot the Bedrock geometry bone pivot in file coordinates (RSPM contract)
      * @param override  optional per-item correction, applied after frame solving
      */
     static @NotNull JsonObject animations(@NotNull String shorthand, @NotNull JsonObject javaModel,
-                                          @NotNull String boneName, double[] center,
+                                          @NotNull String boneName, double[] bonePivot,
                                           @Nullable BedrockOptions.HoldPose override) {
         JsonObject display = javaModel.has("display") && javaModel.get("display").isJsonObject()
                 ? javaModel.getAsJsonObject("display") : new JsonObject();
 
         JsonObject animations = new JsonObject();
         animations.add(animationId(shorthand, true),
-                pose(boneName, display.get(FIRST_PERSON), center,
+                pose(boneName, display.get(FIRST_PERSON), bonePivot,
                         override == null ? null : override.firstPerson(),
                         BedrockHeldItemPoseSolver.Perspective.FIRST_PERSON));
         animations.add(animationId(shorthand, false),
-                pose(boneName, display.get(THIRD_PERSON), center,
+                pose(boneName, display.get(THIRD_PERSON), bonePivot,
                         override == null ? null : override.thirdPerson(),
                         BedrockHeldItemPoseSolver.Perspective.THIRD_PERSON));
 
@@ -58,11 +58,11 @@ final class BedrockItemDisplay {
     }
 
     private static @NotNull JsonObject pose(@NotNull String bone, @Nullable JsonElement authored,
-                                            double[] center, BedrockOptions.@Nullable View override,
+                                            double[] bonePivot, BedrockOptions.@Nullable View override,
                                             BedrockHeldItemPoseSolver.Perspective perspective) {
         BedrockHeldItemPoseSolver.Display display = readDisplay(authored);
         BedrockHeldItemPoseSolver.Pose solved =
-                BedrockHeldItemPoseSolver.solve(perspective, display, center);
+                BedrockHeldItemPoseSolver.solve(perspective, display, bonePivot);
 
         double[] position = solved.position().toArray();
         double[] rotation = solved.rotation().toArray();
