@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Update notifications.** Kalo checks GitHub's release list every 12 hours (off the main thread) and announces a newer release in the console and to players with the `kalo.update` permission (ops by default) when they join. Configure or disable it under `update-check:` in `config.yml`. It sends only a generic HTTPS request and never downloads anything. See `docs/UPDATE_CHECK.md`.
+
+### Limitations
+
+- Checked against the real GitHub API on Paper 1.21.4. The join message has not been seen by a real player.
+
 ## 0.2.5-prealpha.2
 
 ### Fixed

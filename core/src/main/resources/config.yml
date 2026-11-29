@@ -21,6 +21,20 @@ base-pack: ""
 #   never  skip Bedrock entirely.
 bedrock: auto
 
+# Tells you when a newer Kalo release exists. It asks GitHub's public releases list from a
+# background thread and never downloads or installs anything. The request carries no
+# information about your server or players; set enabled: false to switch it off entirely.
+#
+#   channel   auto    pre-release builds follow pre-releases, stable builds follow stable (default)
+#             stable  only stable releases
+#             all     stable and pre-releases
+#   notify-players   tell players with the kalo.update permission (ops by default) when they join
+update-check:
+  enabled: true
+  channel: auto
+  interval-hours: 12
+  notify-players: true
+
 # First-party vanilla Java ESC / Pause Menu branding (no client mod).
 # Kalo adds the PNG as a bitmap font glyph and overrides selected vanilla
 # translation keys when generating the pack. It does not add clickable buttons.
