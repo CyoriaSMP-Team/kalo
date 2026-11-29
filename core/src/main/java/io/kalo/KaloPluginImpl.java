@@ -35,6 +35,7 @@ import java.util.logging.Level;
 public final class KaloPluginImpl extends JavaPlugin implements KaloPlugin, Listener {
     @Getter @Accessors(fluent = true)
     private final RegistryManagerImpl registryManager = new RegistryManagerImpl();
+    private io.kalo.update.UpdateChecker updateChecker;
     @Getter @Accessors(fluent = true)
     private final ContentManagerImpl contentManager = new ContentManagerImpl();
     @Getter @Accessors(fluent = true)
@@ -124,6 +125,8 @@ public final class KaloPluginImpl extends JavaPlugin implements KaloPlugin, List
                     }
                 }));
 
+        updateChecker = io.kalo.update.UpdateChecker.start(this);
+
         // Subscribes to Geyser's block event. Must come after content is loaded, since
         // Geyser may already be enabled and fire immediately.
         io.kalo.integration.GeyserIntegration.registerIfPresent(this);
@@ -174,6 +177,10 @@ public final class KaloPluginImpl extends JavaPlugin implements KaloPlugin, List
 
     @Override
     public void onDisable() {
+        if (updateChecker != null) {
+            updateChecker.stop();
+            updateChecker = null;
+        }
         // Registry/content teardown must never race the asynchronous pack compiler.
         resourcePackManager.awaitIdle();
         Context context = new Context(this);

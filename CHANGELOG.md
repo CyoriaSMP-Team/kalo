@@ -6,6 +6,10 @@
 
 - **License notices.** `BedrockHeldItemPoseSolver` (held-item pose on Bedrock, shipped since 0.2.5-prealpha.1) is derived from ResourcePackManager's `HeldItemTransform`, which is LGPL-3.0-only, and had no attribution. It now carries an `SPDX-License-Identifier: LGPL-3.0-only` header and the notices are in `THIRD_PARTY_NOTICES.md` with the license texts in `LICENSES/`. The rest of Kalo remains MIT. The upstream GitHub repository has no `LICENSE` file; the license is as listed on its Modrinth page.
 
+### Added
+
+- **Update notifications.** Kalo checks GitHub's release list at startup and then every 12 hours (off the main thread) and announces a newer release in the console and to operators and players with the `kalo.update` permission when they join. Configure or disable it under `update-check:` in `config.yml`. It sends only a generic HTTPS request and never downloads anything. See `docs/UPDATE_CHECK.md`.
+
 ### Fixed
 
 - Bedrock: converted UVs were read on the wrong grid for any model whose Blockbench `texture_size` is not 16 (the sky lantern 64, the Christmas Axe 36, the krathong 112). Java UVs are always 0..16, but the geometry declared the Blockbench size, so every UV pointed at a part of the texture 16/size too small and the item showed the wrong texture or a missing skin. Geometry now declares a 16x16 grid and the multi-texture atlas scales from it. Compared against ResourcePackManager's output for the same model. Affects blocks and furniture with such models too.
@@ -15,6 +19,7 @@
 ### Limitations
 
 - Not confirmed on a Bedrock client yet. The hold-pose numbers already match ResourcePackManager's output for the sky lantern to four decimals; these fixes cover the geometry, UV and culling differences found.
+- Checked against the real GitHub API on Paper 1.21.4. The join message has not been seen by a real player.
 
 ## 0.2.5-prealpha.2
 
