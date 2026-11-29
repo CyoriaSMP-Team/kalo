@@ -21,6 +21,8 @@ concurrency:
 jobs:
   publish:
     name: Build and publish to Modrinth
+    # A tag whose name contains "-test" is a build for trying something, not a version to list publicly.
+    if: ${{ !contains(github.event.inputs.tag || github.ref_name, '-test') }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out source

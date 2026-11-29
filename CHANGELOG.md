@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.0.1-kalo-rspm-test
+
+**A test build, not for production.** It exists to compare Kalo's own Bedrock item converter with the one derived from ResourcePackManager on the same server, with everything else equal. It also carries the two fixes below that were waiting for a release.
+
+### Added
+
+- **`rspm-bedrock` module (LGPL-3.0-only).** Geometry, UV atlas, hold animations, attachable and the rendered inventory icon for held 3D items, derived from ResourcePackManager's converter. Selected with `bedrock-item-converter: rspm` in `config.yml` (the default in this build; `kalo` switches back to Kalo's own converter). If it cannot convert an item, Kalo falls back to its own and logs a warning. Run on the Loy Krathong sky lantern and krathong and the Christmas Axe, its geometry, animations and atlas are identical to ResourcePackManager's own output for the same models; the axe's inventory icon is drawn from the model instead of using the raw texture sheet.
+- The release workflows treat a tag containing `-test` as a pre-release and the Modrinth workflow skips it.
 
 ### Fixed
 

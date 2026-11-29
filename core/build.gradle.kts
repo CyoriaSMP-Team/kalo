@@ -18,6 +18,7 @@ repositories {
 dependencies {
     implementation(project(":api"))
     implementation(project(":compat-core"))
+    implementation(project(":rspm-bedrock"))
     implementation(project(":nexo-compat"))
     implementation(project(":oraxen-compat"))
     implementation(project(":itemsadder-compat"))
