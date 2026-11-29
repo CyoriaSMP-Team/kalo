@@ -153,18 +153,6 @@ class BedrockGeometryTest {
     }
 
     @Test
-    void textureSizeIsHonouredWhenBlockbenchWritesIt() {
-        JsonObject geometry = BedrockGeometry.convert("geometry.kalo.x", model("""
-                {"texture_size":[32,64],"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{}}]}
-                """));
-
-        JsonObject description = geometry.getAsJsonArray("minecraft:geometry").get(0)
-                .getAsJsonObject().getAsJsonObject("description");
-        assertEquals(32, description.get("texture_width").getAsInt());
-        assertEquals(64, description.get("texture_height").getAsInt());
-    }
-
-    @Test
     void geometryIdentifiersAreNamespacedPerPack() {
         // Two packs may both define "chair"; the identifier has to keep them apart.
         assertEquals("geometry.kalo.testpack_chair", BedrockGeometry.identifierFor("testpack", "chair"));
@@ -183,5 +171,41 @@ class BedrockGeometryTest {
 
     private static void assertArrayEquals(double[] expected, double[] actual) {
         org.junit.jupiter.api.Assertions.assertArrayEquals(expected, actual, 1e-9);
+    }
+
+    @Test
+    void aReversedFromToIsTheSameBoxNotANegativeSize() {
+        // Seen in a real Blockbench export: an outline cube authored from the far corner.
+        JsonObject geometry = BedrockGeometry.convert("geometry.kalo.t", model("""
+                {"elements":[{"from":[16.36,24.79,16.36],"to":[-0.36,-1.05,-0.36],
+                  "faces":{"north":{"uv":[0,0,2,2],"texture":"#0"}}}]}
+                """));
+        JsonObject cube = firstCube(geometry);
+        double[] size = doubles(cube.getAsJsonArray("size"));
+        for (double axis : size) {
+            assertTrue(axis >= 0, "cube size must not be negative, got " + axis);
+        }
+        assertEquals(16.72, size[0], 1e-9);
+        assertEquals(25.84, size[1], 1e-9);
+        double[] origin = doubles(cube.getAsJsonArray("origin"));
+        assertEquals(8 - 16.36, origin[0], 1e-9);
+        assertEquals(-1.05, origin[1], 1e-9);
+        assertEquals(-0.36 - 8, origin[2], 1e-9);
+    }
+
+    @Test
+    void javaUvsStayInTheSixteenGridWhateverTheBlockbenchTextureSize() {
+        // 28px of a 36px sheet is exported by Blockbench as 12.44444; it must still read as 12.44444/16
+        // of the image in Bedrock, so the declared grid is 16x16 and the UV is passed through.
+        JsonObject geometry = BedrockGeometry.convert("geometry.kalo.t", model("""
+                {"texture_size":[36,36],"elements":[{"from":[0,0,0],"to":[2,2,2],
+                  "faces":{"north":{"uv":[12.44444,11.55556,13.33333,11.88889],"texture":"#0"}}}]}
+                """));
+        JsonObject description = geometry.getAsJsonArray("minecraft:geometry").get(0)
+                .getAsJsonObject().getAsJsonObject("description");
+        assertEquals(16, description.get("texture_width").getAsInt());
+        assertEquals(16, description.get("texture_height").getAsInt());
+        JsonObject north = firstCube(geometry).getAsJsonObject("uv").getAsJsonObject("north");
+        assertEquals(12.44444, north.getAsJsonArray("uv").get(0).getAsDouble(), 1e-9);
     }
 }
