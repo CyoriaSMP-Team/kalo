@@ -42,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BedrockPackCompilerTest {
@@ -644,6 +645,22 @@ class BedrockPackCompilerTest {
         assertEquals(Set.of("down", "up", "north", "south", "west", "east"),
                 entry.getAsJsonObject("material_instances").keySet());
         assertEquals("testpack_faced_cube_up", materialTexture(entry, "up"));
+    }
+
+    @Test
+    void differentKaloBlocksCannotShareOneGeyserCarrierMapping() {
+        ResourcePack java = javaPackWith("assets/testpack/textures/block/ruby_block.png");
+        java.file("assets/testpack/textures/block/sapphire_block.png", Writable.bytes(new byte[]{1}));
+        ResourcePack bedrock = new ResourcePackImpl(PackMeta.of(0, "bedrock"));
+        BedrockPackCompiler compiler = new BedrockPackCompiler(java, bedrock);
+
+        compiler.addBlocks(List.of(
+                new StubBlock(cubeAll("ruby_block")),
+                new StubBlock(cubeAll("sapphire_block"))),
+                key -> key.value().equals("ruby_block") ? note(7) : note(8), Set.of());
+
+        assertThrows(IllegalStateException.class, compiler::finish,
+                "Geyser v1 only allows one Bedrock identifier for a Java base block");
     }
 
     @Test
