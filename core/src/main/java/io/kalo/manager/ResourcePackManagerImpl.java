@@ -432,6 +432,17 @@ public final class ResourcePackManagerImpl implements ResourcePackManager, Manag
         };
     }
 
+    /**
+     * Whether held 3D items are converted by the module derived from ResourcePackManager
+     * ({@code bedrock-item-converter: rspm}) rather than Kalo's own code ({@code kalo}).
+     */
+    public static boolean rspmItemConverterWanted() {
+        String mode = Kalo.plugin() instanceof org.bukkit.plugin.java.JavaPlugin plugin
+                ? plugin.getConfig().getString("bedrock-item-converter", "rspm")
+                : "rspm";
+        return mode == null || !mode.equalsIgnoreCase("kalo");
+    }
+
     private static void generateBedrockPack(@NotNull ResourcePack javaPack) {
         Registries registries = RegistryManager.GlobalRegistries.registries();
 
@@ -448,6 +459,7 @@ public final class ResourcePackManagerImpl implements ResourcePackManager, Manag
 
         ResourcePack bedrock = new ResourcePackImpl(PackMeta.of(0, PACK_DESCRIPTION));
         BedrockPackCompiler compiler = new BedrockPackCompiler(javaPack, bedrock);
+        compiler.useRspmItemConverter(rspmItemConverterWanted());
 
         // One compiler across every content type: writing the manifest and mapping per
         // type meant the last one to run erased the others' mappings.

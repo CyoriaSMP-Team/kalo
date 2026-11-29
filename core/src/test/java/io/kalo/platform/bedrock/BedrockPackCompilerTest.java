@@ -1014,7 +1014,7 @@ class BedrockPackCompilerTest {
         return JsonParser.parseString(new String(writable.toByteArray(), StandardCharsets.UTF_8)).getAsJsonObject();
     }
 
-    private record StubItem(ItemDefinition definition) implements Item {
+    record StubItem(ItemDefinition definition) implements Item {
         @Override
         public @NotNull ItemDefinition definition() {
             return definition;

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`rspm-bedrock` module (LGPL-3.0-only).** Geometry, UV atlas, hold animations, attachable and the rendered inventory icon for held 3D items, derived from ResourcePackManager's converter. Selected with `bedrock-item-converter` in `config.yml`: `rspm` (default) uses it, `kalo` switches back to Kalo's own converter. If it cannot convert an item, Kalo falls back to its own and logs a warning. Run on the Loy Krathong sky lantern and krathong and the Christmas Axe, its geometry, animations and atlas are identical to ResourcePackManager's own output for the same models; the inventory icon is drawn from the model instead of using the raw texture sheet. Licensing is described in `THIRD_PARTY_NOTICES.md`.
+
 ## 0.2.5
 
 ### Changed
