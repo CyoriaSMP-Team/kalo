@@ -64,7 +64,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.plugin_version }}
         run: |
           case "$VERSION" in
-            *-prealpha*|*-alpha*)
+            *-prealpha*|*-alpha*|*-test*)
               echo "prerelease=true" >> "$GITHUB_OUTPUT"
               echo "modrinth=alpha" >> "$GITHUB_OUTPUT"
               echo "hangar=Alpha" >> "$GITHUB_OUTPUT"

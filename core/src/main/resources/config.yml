@@ -21,6 +21,15 @@ base-pack: ""
 #   never  skip Bedrock entirely.
 bedrock: auto
 
+# Who converts held 3D items (geometry, UV atlas, hold pose, inventory icon) for Bedrock.
+#
+#   rspm   the converter in the rspm-bedrock module, derived from ResourcePackManager (LGPL-3.0-only).
+#          Test builds default to this.
+#   kalo   Kalo's own converter.
+#
+# If the chosen converter cannot convert an item, Kalo falls back to its own and logs a warning.
+bedrock-item-converter: rspm
+
 # Tells you when a newer Kalo release exists. It asks GitHub's public releases list from a
 # background thread and never downloads or installs anything. The request carries no
 # information about your server or players; set enabled: false to switch it off entirely.
