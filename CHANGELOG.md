@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.5-prealpha.1
+
+### Changed
+
+- Bedrock 3D held-item transforms now solve first-person and third-person poses in separate camera/arm coordinate frames rather than applying the same generic transform to both views.
+- Java display rotation is composed with the selected Bedrock hand rig, and the model-centre/pivot offset is compensated during pose generation.
+- Preserve non-uniform Java display scale independently on X, Y and Z.
+
+### Fixed
+
+- Apply `bedrock.hold.first_person` and `bedrock.hold.third_person` corrections after the perspective-specific transform, keeping manual offsets in Bedrock bone space.
+
+### Tests
+
+- Add regression coverage for neutral first/third-person hand frames, independent Java display contexts, non-uniform scale and per-view overrides.
+
+### Limitations
+
+- **Not yet visually verified on a live Bedrock client.** The player-rig calibration follows the vanilla Bedrock resource-pack pose targeted by the implementation; first-person and third-person item alignment still requires in-game validation before treating this as production-ready.
+
 ## 0.2.4
 
 ### Changed
