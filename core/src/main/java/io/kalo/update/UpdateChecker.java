@@ -105,9 +105,10 @@ public final class UpdateChecker implements Listener {
         if (notifyPlayers) {
             plugin.getServer().getPluginManager().registerEvents(this, plugin);
         }
-        // Wait for the server to finish starting so the check never competes with pack generation.
+        // First check right at startup so the result is in the startup log. It is one small request
+        // on the async scheduler, so it does not compete with pack generation.
         task = plugin.getServer().getAsyncScheduler().runAtFixedRate(plugin, scheduled -> check(),
-                30, interval.toSeconds(), TimeUnit.SECONDS);
+                1, interval.toSeconds(), TimeUnit.SECONDS);
     }
 
     public void stop() {
@@ -164,13 +165,16 @@ public final class UpdateChecker implements Listener {
         lastAnnounced = release.tag();
         plugin.getLogger().info("Kalo " + release.version() + (release.preRelease() ? " (pre-release)" : "")
                 + " is available; this server runs " + current + ". " + release.url());
+        // Someone with permission may already be online (a reload, or a check that finished late).
+        if (notifyPlayers) {
+            for (Player player : plugin.getServer().getOnlinePlayers()) {
+                tell(player, release);
+            }
+        }
     }
 
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        Release release = latest;
-        Player player = event.getPlayer();
-        if (release == null || !player.hasPermission(NOTIFY_PERMISSION)) {
+    private void tell(Player player, Release release) {
+        if (!player.hasPermission(NOTIFY_PERMISSION)) {
             return;
         }
         player.sendMessage(Component.text("[Kalo] ", NamedTextColor.AQUA)
@@ -178,6 +182,14 @@ public final class UpdateChecker implements Listener {
                         + current + "). ", NamedTextColor.YELLOW))
                 .append(Component.text("[Release notes]", NamedTextColor.GREEN)
                         .clickEvent(ClickEvent.openUrl(release.url()))));
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Release release = latest;
+        if (release != null) {
+            tell(event.getPlayer(), release);
+        }
     }
 
     /**
