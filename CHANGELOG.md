@@ -5,6 +5,7 @@
 ### Fixed
 
 - Bedrock: a Java model element whose `from` is above its `to` (Blockbench "outline" cubes are exported that way) was converted to a negative cube size, which makes Bedrock reject the whole geometry, so the item rendered as nothing. The converter now takes the box between the two corners. Found in the Loy Krathong sky lantern model.
+- Bedrock: a held 3D item's geometry declared the culling box of a block (2x2 blocks), but the hold animation lifts the model to the hand and models can be larger than a block. Bedrock culls by the declared box, so such items could vanish while held. Held-item geometry now declares a 4x4 block box. Blocks and furniture are unchanged.
 
 ### Limitations
 

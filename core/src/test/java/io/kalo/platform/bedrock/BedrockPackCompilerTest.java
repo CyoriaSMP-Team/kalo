@@ -271,6 +271,11 @@ class BedrockPackCompilerTest {
                 .getAsJsonArray("bones").get(0).getAsJsonObject();
         assertEquals("q.item_slot_to_bone_name(context.item_slot)",
                 bone.get("binding").getAsString());
+        // A held model is lifted to the hand, so its culling box must be bigger than a block's.
+        JsonObject heldBounds = geo.getAsJsonArray("minecraft:geometry").get(0)
+                .getAsJsonObject().getAsJsonObject("description");
+        assertEquals(4, heldBounds.get("visible_bounds_width").getAsInt());
+        assertEquals(4, heldBounds.get("visible_bounds_height").getAsInt());
         assertEquals("default", bone.getAsJsonArray("cubes").get(0).getAsJsonObject()
                 .getAsJsonObject("uv").getAsJsonObject("north")
                 .get("material_instance").getAsString());
