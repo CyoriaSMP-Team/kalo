@@ -203,7 +203,7 @@ final class BedrockHeldItemPoseSolver {
     private record Frame(Matrix3 javaToBedrock, Vec3 handAnchor) {
     }
 
-    private record Vec3(double x, double y, double z) {
+    record Vec3(double x, double y, double z) {
         private static final Vec3 ZERO = new Vec3(0, 0, 0);
         private static final Vec3 ONE = new Vec3(1, 1, 1);
 
