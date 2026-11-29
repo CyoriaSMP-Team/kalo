@@ -5,10 +5,11 @@
 ### Fixed
 
 - Bedrock: a tool, armour piece, bow or shield whose YAML gave neither `stack_size` nor `durability` was mapped with the plain-item stack size of 64. Bedrock cannot make an item both damageable and stackable, so the custom item was dropped and players saw the vanilla item (the Christmas Axe showed as a plain netherite axe). The default now follows the base item: 1 when it has durability, otherwise 64 as before. An explicit `stack_size` is still honoured. Checked on Paper 1.21.4: the generated Geyser mapping for a `NETHERITE_AXE` item now carries `max_stack_size: 1`.
+- Bedrock Forms: on a backend without Geyser (Geyser running on the proxy), every DeluxeMenus menu open logged `NoClassDefFoundError: org/geysermc/geyser/api/GeyserApi` and the Floodgate check that should have recognised the Bedrock player never ran. Geyser's API is now touched only when Geyser is present, and a missing class is treated as "not visible" so Floodgate decides.
 
 ### Limitations
-
 - Not confirmed on a Bedrock client. Content already written with `stack_size: 64` on a damageable base item keeps that value.
+- Not tested with a real Floodgate and Bedrock player.
 
 ## 0.2.5
 
