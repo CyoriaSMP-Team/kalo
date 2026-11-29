@@ -67,6 +67,13 @@ public final class BedrockPackCompiler {
     private int attachables;
 
     private int skipped;
+    /** Whether held 3D items go through the converter derived from ResourcePackManager. */
+    private boolean useRspmItemConverter;
+
+    /** Chooses who converts held 3D items: Kalo's own code (default) or the {@code rspm-bedrock} module. */
+    public void useRspmItemConverter(boolean enabled) {
+        this.useRspmItemConverter = enabled;
+    }
 
     public BedrockPackCompiler(@NotNull ResourcePack javaSource, @NotNull ResourcePack pack) {
         this.javaSource = javaSource;
@@ -274,6 +281,23 @@ public final class BedrockPackCompiler {
             JsonObject javaModel = BedrockItemModelResolver.resolve(javaSource, model);
             if (javaModel == null) return false;
             Key key = definition.key();
+            if (useRspmItemConverter) {
+                String stem = key.namespace() + "_" + key.value();
+                RspmItemConverter.Output converted = RspmItemConverter.convert(key, stem, javaModel, javaSource);
+                if (converted != null) {
+                    converted.files().forEach((path, bytes) -> pack.file(path, Writable.bytes(bytes)));
+                    String icon = definition.bedrock().iconOverride() != null
+                            ? definition.bedrock().iconOverride() : stem;
+                    JsonArray iconPaths = new JsonArray();
+                    iconPaths.add(converted.iconPath());
+                    JsonObject iconEntry = new JsonObject();
+                    iconEntry.add("textures", iconPaths);
+                    textureData.add(icon, iconEntry);
+                    registerItem(definition, icon);
+                    return true;
+                }
+                LOGGER.warning("RSPM converter could not convert " + key + "; using Kalo's own converter");
+            }
             String geometryId = BedrockGeometry.identifierFor(key.namespace(), key.value());
             JsonObject geometry = BedrockGeometry.convert(geometryId, javaModel);
             if (geometry == null) return false;
