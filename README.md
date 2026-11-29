@@ -631,6 +631,11 @@ tests themselves. Treat the rest of this page accordingly.
 MIT. Kalo is derived from [Neko](https://github.com/bindglam/Neko) by Woobeen Jeon, whose
 copyright notice is retained in [LICENSE](LICENSE) as that license requires.
 
+One file is not MIT: `BedrockHeldItemPoseSolver` is derived from
+[ResourcePackManager](https://github.com/MagmaGuy/ResourcePackManager)'s held-item transform
+and is **LGPL-3.0-only**. Its terms, and what they mean when you modify or redistribute Kalo, are in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the license texts are in [LICENSES/](LICENSES/).
+
 ---
 
 <!-- CYTECH_STAR_HISTORY:START -->
