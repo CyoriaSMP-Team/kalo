@@ -868,7 +868,13 @@ public final class BedrockPackCompiler {
     }
 
     /**
-     * Geyser's own custom-block mapping file, keyed by the Java state each block overrides.
+     * Geyser's own custom-block mapping file, keyed by Java base block identifier.
+     *
+     * <p>Geyser v1 uses {@code state_overrides} for the allocated Java block properties;
+     * a full bracketed state identifier is not a valid top-level mapping key. Each Java
+     * base block can map to only one Bedrock custom block identifier in this file, so
+     * multiple Kalo identifiers sharing one carrier are rejected rather than emitted as
+     * a mapping Geyser cannot represent.</p>
      *
      * <p>Its own format, not Kalo's: Geyser reads {@code custom_mappings} natively, so a
      * server that runs Geyser in a separate process needs no Kalo artifact inside it at
@@ -879,22 +885,47 @@ public final class BedrockPackCompiler {
      * because on Java they are an entity wearing a block's appearance.</p>
      */
     private @NotNull JsonObject blockMappings() {
-        JsonObject blocks = new JsonObject();
+        // Geyser v1 does not accept a full Java block-state identifier as a JSON key.
+        // The key must be the base block (minecraft:note_block), with its property values
+        // nested under state_overrides (instrument=harp,note=3,powered=true).
+        Map<String, String> bedrockNames = new TreeMap<>();
+        Map<String, JsonObject> stateOverridesByJavaBlock = new TreeMap<>();
+
         for (BedrockBlockRegistration registration : blockRegistrations) {
             if (registration.javaIdentifier() == null) {
                 continue;
             }
 
+            String javaStateIdentifier = registration.javaIdentifier();
+            int stateStart = javaStateIdentifier.indexOf('[');
+            if (stateStart <= 0 || !javaStateIdentifier.endsWith("]")
+                    || stateStart == javaStateIdentifier.length() - 2) {
+                throw new IllegalStateException("Expected a full Java block-state identifier, got: "
+                        + javaStateIdentifier);
+            }
+
+            String javaBlock = javaStateIdentifier.substring(0, stateStart);
+            String state = javaStateIdentifier.substring(stateStart + 1, javaStateIdentifier.length() - 1);
+            // Validate the unbracketed key with the same key parser used for Kalo content.
+            Key.key(javaBlock);
+
+            String bedrockName = registration.bedrockName();
+            String existingBedrockName = bedrockNames.putIfAbsent(javaBlock, bedrockName);
+            if (existingBedrockName != null && !existingBedrockName.equals(bedrockName)) {
+                // Geyser's v1 mapping format has one custom block identifier per Java base
+                // block. Multiple different Kalo block identifiers cannot safely share
+                // one carrier until Kalo compiles them as permutations of one Bedrock block.
+                throw new IllegalStateException("Geyser state_overrides for " + javaBlock
+                        + " can only use one Bedrock block identifier; found "
+                        + existingBedrockName + " and " + bedrockName);
+            }
+
             JsonObject entry = new JsonObject();
-            entry.addProperty("name", registration.bedrockName());
             if (registration.displayName() != null) {
                 entry.addProperty("display_name", registration.displayName());
             }
             entry.addProperty("geometry", registration.geometry());
             entry.addProperty("destructible_by_mining", registration.hardness());
-            // Obtained through Kalo's own items, so a second copy in the Bedrock creative
-            // menu would only be confusing.
-            entry.addProperty("included_in_creative_inventory", false);
 
             JsonObject materials = new JsonObject();
             registration.materialInstances().forEach((slot, texture) -> {
@@ -907,8 +938,25 @@ public final class BedrockPackCompiler {
             });
             entry.add("material_instances", materials);
 
-            blocks.add(registration.javaIdentifier(), entry);
+            JsonObject stateOverrides = stateOverridesByJavaBlock.computeIfAbsent(
+                    javaBlock, ignored -> new JsonObject());
+            if (stateOverrides.has(state)) {
+                throw new IllegalStateException("Duplicate Geyser Java block state: "
+                        + javaStateIdentifier);
+            }
+            stateOverrides.add(state, entry);
         }
+
+        JsonObject blocks = new JsonObject();
+        stateOverridesByJavaBlock.forEach((javaBlock, stateOverrides) -> {
+            JsonObject entry = new JsonObject();
+            entry.addProperty("name", bedrockNames.get(javaBlock));
+            // Kalo only owns the allocated states, not every other state of the carrier.
+            entry.addProperty("included_in_creative_inventory", false);
+            entry.addProperty("only_override_states", true);
+            entry.add("state_overrides", stateOverrides);
+            blocks.add(javaBlock, entry);
+        });
 
         JsonObject mappings = new JsonObject();
         mappings.addProperty("format_version", 1);
