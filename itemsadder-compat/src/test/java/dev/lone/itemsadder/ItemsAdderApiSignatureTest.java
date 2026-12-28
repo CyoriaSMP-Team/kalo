@@ -5,6 +5,9 @@ import dev.lone.itemsadder.api.CustomFurniture;
 import dev.lone.itemsadder.api.CustomStack;
 import dev.lone.itemsadder.api.Events.ItemsAdderLoadDataEvent;
 import dev.lone.itemsadder.api.ItemsAdder;
+import org.bukkit.Material;
+import org.bukkit.event.HandlerList;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
@@ -15,6 +18,7 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -101,11 +105,18 @@ class ItemsAdderApiSignatureTest {
                 "static java.util.List getAllItems()",
                 "static java.util.List getAllItems(java.lang.String)",
                 "static java.util.List getAllItems(org.bukkit.Material)",
+                "static java.lang.String getPackUrl(boolean)",
                 "static boolean areItemsLoaded()",
                 "static boolean isCustomItem(org.bukkit.inventory.ItemStack)",
                 "static boolean isCustomItem(java.lang.String)",
                 "static org.bukkit.inventory.ItemStack getCustomItem(java.lang.String)"
         ), declared(ItemsAdder.class));
+    }
+
+    @Test
+    void getPackUrlIsNullBecauseKaloDoesNotExposeAnItemsAdderPack() {
+        assertNull(ItemsAdder.getPackUrl(false));
+        assertNull(ItemsAdder.getPackUrl(true));
     }
 
     @Test
