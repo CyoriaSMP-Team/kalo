@@ -30,6 +30,7 @@ nothing is invented.
 | `CustomStack.getNamespace`, `getId`, `getNamespacedID`, `matchNamespacedID`, `getItemStack` | From the Kalo key; `getItemStack` is a fresh copy |
 | `CustomStack.isBlock(ItemStack)`, `isFurniture(ItemStack)`, `isBlock()` | From which Kalo registry the key is in: block or furniture (furniture is not reported as a block) |
 | `ItemsAdder.getAllItems()`, `(String namespace)`, `(Material)` | Every Kalo item, filtered |
+| `ItemsAdder.getPackUrl(boolean)` | Returns `null`: Kalo does not expose an ItemsAdder pack URL; its generated pack uses Kalo's own pack-host configuration |
 | `ItemsAdder.isCustomItem(ItemStack)`, `isCustomItem(String)`, `getCustomItem(String)`, `areItemsLoaded` | Deprecated in ItemsAdder but kept, since older plugins still call them |
 | `CustomBlock.getInstance`, `byItemStack`, `byAlreadyPlaced`, `place` (static and instance), `remove` (static and instance), `isInRegistry`, `getNamespacedIdsInRegistry`, `getBaseBlockData`, `getBlock`, `isPlaced` | Kalo blocks, placed and removed from code (no block events fire). Removal does not drop the item (ItemsAdder's default is unverified) |
 | `CustomFurniture.getNamespacedIdsInRegistry`, `byAlreadySpawned(Block)`, `spawn(String, Block)`, `remove(boolean)` | Kalo furniture, placed as a block |
@@ -45,7 +46,7 @@ Missing members fail with `NoSuchMethodError` at the call site rather than doing
   sittable, trade-machine and vehicle queries (Kalo has no equivalent).
 - `CustomBlock` break/place effects and sounds, loot and light levels; `CustomFurniture` precise placement, teleport, replace, colour, light level and the deprecated armor stand accessor; the nested `Advanced` classes.
 - `CustomEntity`, `CustomCrop` and the other wrappers; their events.
-- Resource-pack, recipe and totem methods on `ItemsAdder`.
+- Remaining resource-pack, recipe and totem methods on `ItemsAdder`.
 - The nested `ItemsAdderLoadDataEvent.Cause` enum (values not read); the event's flags are accepted
   and not stored because no accessor is verified.
 - The no-argument `public CustomStack()` constructor.
