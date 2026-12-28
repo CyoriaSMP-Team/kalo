@@ -11,8 +11,7 @@ import java.util.List;
 /**
  * Subset of ItemsAdder's static {@code ItemsAdder} class, answered from Kalo's item registry.
  * Only the item lookups remain, including the ones ItemsAdder itself marks deprecated, because
- * older plugins still call them. Custom blocks, crops, liquids, recipes, resource-pack and
- * totem methods are not implemented and fail with {@code NoSuchMethodError}.
+ * older plugins still call them. Unsupported APIs without a Kalo equivalent are not implemented.
  */
 public class ItemsAdder {
     private ItemsAdder() {
@@ -41,6 +40,19 @@ public class ItemsAdder {
             }
         }
         return result;
+    }
+
+    /**
+     * Kalo does not expose an ItemsAdder-compatible pack URL. Its generated pack is served
+     * through Kalo's own pack-host configuration, so returning {@code null} is safer than
+     * advertising a URL that belongs to a different pack or cannot be reached.
+     *
+     * @param appendHash retained for binary compatibility; there is no ItemsAdder pack hash
+     * @return {@code null}, because Kalo has no ItemsAdder pack URL
+     */
+    @Nullable
+    public static String getPackUrl(boolean appendHash) {
+        return null;
     }
 
     /** Kalo loads its content before any plugin that depends on it enables. */
