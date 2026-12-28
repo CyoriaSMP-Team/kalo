@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.6
+
+### Fixed
+
+- Add the missing ItemsAdder-compatible `ItemsAdder.getPackUrl(boolean)` API method to prevent `NoSuchMethodError` in addons that detect Kalo through the ItemsAdder compatibility identity. Kalo returns `null` because resource packs are served through Kalo's own pack-host configuration.
+
+### Tests
+
+- Verify the `getPackUrl(boolean)` API signature and its `null` return value for both boolean arguments.
+
+
 ## 0.2.5
 
 ### Changed
