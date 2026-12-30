@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.7
+
+### Fixed
+
+- Bedrock Forms no longer fail with `NoClassDefFoundError: org/geysermc/geyser/api/GeyserApi` on a server that has no Geyser classes, such as a Floodgate-only backend. Floodgate is asked instead, and the original DeluxeMenus GUI stays when no form can be sent.
+
+### Tests
+
+- Cover the Geyser lookup with the Geyser API hidden from the classpath.
+
+
 ## 0.2.6
 
 ### Fixed
