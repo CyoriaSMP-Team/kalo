@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- InteractiveChatDiscordSrvAddon no longer fails with `NoClassDefFoundError: net/momirealms/craftengine/bukkit/plugin/BukkitCraftEngine` while reloading textures. Kalo now answers that there is no CraftEngine engine.
+
+
 ## 0.2.7
 
 ### Fixed

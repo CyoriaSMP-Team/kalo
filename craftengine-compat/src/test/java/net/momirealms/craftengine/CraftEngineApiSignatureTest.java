@@ -5,6 +5,7 @@ import net.momirealms.craftengine.bukkit.api.CraftEngineFurniture;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvents;
+import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
@@ -75,6 +76,13 @@ class CraftEngineApiSignatureTest {
     void factoryProducesTheFlag() {
         assertTrue(CraftEngineReloadEvents.create(true).isFirstReload());
         assertEquals(false, CraftEngineReloadEvents.create(false).isFirstReload());
+    }
+
+    @Test
+    void engineProbeAnswersThatThereIsNoEngine() {
+        assertEquals(set("static net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine instance()"),
+                declared(BukkitCraftEngine.class));
+        org.junit.jupiter.api.Assertions.assertNull(BukkitCraftEngine.instance());
     }
 
     @Test
