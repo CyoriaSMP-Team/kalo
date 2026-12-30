@@ -24,6 +24,7 @@ members whose parameters and return type are plain Bukkit types or `boolean` are
 | `CraftEngineBlocks.isCustomBlock(Block)` | True for a Kalo block at that world block (furniture is not a block, as in CraftEngine) |
 | `CraftEngineBlocks.remove(Block)`, `remove(Block, boolean)` | Removes a Kalo block, leaving air, **without** dropping its item and without firing block events; CraftEngine's own defaults are unverified. The piston flag changes nothing. Call on the thread that owns the block |
 | `CraftEngineFurniture.isFurniture(Entity)`, `isCollisionEntity`, `isSeat`, `remove(Entity)` | Always `false`: Kalo furniture is block-backed and has no entity, so no entity is furniture, a collider or a seat |
+| `bukkit.plugin.BukkitCraftEngine.instance()` | Always `null`: there is no CraftEngine engine. Lets plugins that probe for it (InteractiveChatDiscordSrvAddon) skip their engine hook instead of failing with `NoClassDefFoundError` |
 | `CraftEngineReloadEvent` | Fired after all plugins enable (`isFirstReload() == true`) and after each later Kalo content load (`false`) |
 
 `CraftEngineReloadEvent` has no public constructor and no `plugin()`: CraftEngine's takes and returns its
