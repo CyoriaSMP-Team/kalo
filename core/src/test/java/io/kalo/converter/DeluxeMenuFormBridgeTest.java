@@ -98,4 +98,22 @@ class DeluxeMenuFormBridgeTest {
                 new com.extendedclip.deluxemenus.menu.MenuHolder("")));
     }
 
+    @Test
+    void answersFalseInsteadOfCrashingWhenGeyserIsNotOnThisServer() throws Exception {
+        var url = DeluxeMenuFormBridge.class.getProtectionDomain().getCodeSource().getLocation();
+        // Reload the bridge in a loader that cannot see Geyser, as on a Floodgate-only backend.
+        try (var loader = new java.net.URLClassLoader(new java.net.URL[]{url}, getClass().getClassLoader()) {
+            @Override protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+                if (name.startsWith("org.geysermc.geyser.")) throw new ClassNotFoundException(name);
+                if (!name.startsWith("io.kalo.converter.")) return super.loadClass(name, resolve);
+                Class<?> loaded = findLoadedClass(name);
+                return loaded != null ? loaded : findClass(name);
+            }
+        }) {
+            var method = loader.loadClass(DeluxeMenuFormBridge.class.getName())
+                    .getDeclaredMethod("geyserKnows", java.util.UUID.class);
+            method.setAccessible(true);
+            assertEquals(false, method.invoke(null, java.util.UUID.randomUUID()));
+        }
+    }
 }

@@ -228,14 +228,19 @@ public final class DeluxeMenuFormBridge implements Listener {
         return menu.permission().isBlank() || player.hasPermission(menu.permission());
     }
 
-    private boolean isBedrockPlayer(Player player) {
+    static boolean geyserKnows(java.util.UUID uuid) {
         try {
             GeyserApi api = GeyserApi.api();
-            if (api != null && (api.isBedrockPlayer(player.getUniqueId())
-                    || api.connectionByUuid(player.getUniqueId()) != null)) return true;
-        } catch (RuntimeException ignored) {
-            // Optional API may still be initializing; Floodgate can confirm.
+            return api != null && (api.isBedrockPlayer(uuid) || api.connectionByUuid(uuid) != null);
+        } catch (RuntimeException | LinkageError ignored) {
+            // Geyser is still initializing, or runs on the proxy and its classes are
+            // absent here (Floodgate-only backend). Floodgate can still confirm.
+            return false;
         }
+    }
+
+    private boolean isBedrockPlayer(Player player) {
+        if (geyserKnows(player.getUniqueId())) return true;
         // On Floodgate setups the backend Java UUID can differ from the UUID
         // Geyser indexes. Ask Floodgate itself, never infer from a name prefix.
         Plugin floodgate = plugin.getServer().getPluginManager().getPlugin("floodgate");
@@ -313,11 +318,15 @@ public final class DeluxeMenuFormBridge implements Listener {
             }
         }
         if (!sent) {
-            GeyserApi api = GeyserApi.api();
-            if (api != null) {
-                var connection = api.connectionByUuid(player.getUniqueId());
-                if (connection != null) sent = connection.sendForm(ready);
-                else sent = api.sendForm(player.getUniqueId(), ready);
+            try {
+                GeyserApi api = GeyserApi.api();
+                if (api != null) {
+                    var connection = api.connectionByUuid(player.getUniqueId());
+                    if (connection != null) sent = connection.sendForm(ready);
+                    else sent = api.sendForm(player.getUniqueId(), ready);
+                }
+            } catch (LinkageError error) {
+                plugin.getLogger().log(Level.FINE, "Geyser API is not on this server", error);
             }
         }
         if (sent) plugin.getLogger().info("Kalo opened Bedrock Form " + menu.id()
